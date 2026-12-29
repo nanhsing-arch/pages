@@ -193,9 +193,9 @@ function generateSeed(){
 function safeCsv(s){s=String(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 function exportCSV(){
  if(!result)return;
- const {winners,seed,count,rosterCount,forcedCount}=result;
- let rows=[['序號','中籤姓名','亂數種子','抽選總人數','名單總人數','必抽中人數']];
- winners.forEach((w,i)=>rows.push([i+1,w.name,seed,count,rosterCount,forcedCount]));
+ const {winners,seed,count,rosterCount}=result;
+ let rows=[['序號','中籤姓名','亂數種子','抽選總人數','名單總人數']];
+ winners.forEach((w,i)=>rows.push([i+1,w.name,seed,count,rosterCount]));
  const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(safeCsv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='抽籤結果.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  setMessage($('resultMsg'),'已產生結果 CSV。')
