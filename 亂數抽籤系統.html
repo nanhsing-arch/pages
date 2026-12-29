@@ -23,7 +23,6 @@
 <section class="card">
 <div class="section-head"><h2>匯入名單</h2><div class="button-row"><button class="btn secondary small" id="template">下載名單範本</button><button class="btn secondary small" id="demo">載入示範</button></div></div>
 <div class="upload"><label for="file" class="btn secondary small filelabel">選擇 CSV / TXT 檔案</label><input type="file" id="file" accept=".csv,.txt,.tsv,text/plain,text/csv,text/tab-separated-values"><span>可由 Excel 另存 CSV 匯入</span></div>
-<label class="field" for="paste">或直接貼上姓名名單</label><textarea id="paste" placeholder="每行一位，例如：&#10;01 王小明&#10;02 林小美&#10;03 陳小宇" spellcheck="false"></textarea>
 <div class="button-row" style="margin-top:9px"><button id="replace" class="btn">匯入／取代名單</button><button id="append" class="btn secondary">追加名單</button><button id="clear" class="btn danger small">清空名單</button></div>
 <div id="importMsg" class="info" role="status"></div>
 <details><summary>支援的名單格式</summary><p>一行一人，或 CSV／Tab 分隔表格。有「姓名」「名字」「人員」「學生姓名」或 Name 標題時，會自動讀取該欄；無標題時，取第一欄。下載名單範本可依欄位格式設定。相同文字的姓名會合併，若有同名者，請加上座號或編號區分。</p><p>Excel 檔可另存 CSV（UTF-8），再上傳。名單僅在本頁記憶體處理，不會上傳至伺服器。</p></details>
@@ -119,7 +118,7 @@ function importNames(content,append=false){
       if(existing.has(name)){dupes++;continue}existing.add(name);list.push(name);added++;
     }
     forced=importedFlags;roster=list;
-    pendingFile=null;$('paste').value='';
+    pendingFile=null;
     $('search').value='';
     if(!append&&roster.length&&Number($('count').value)>roster.length)$('count').value=roster.length;
     $('count').max=roster.length;
@@ -206,14 +205,13 @@ async function copyResult(){
  if(!result)return;let t='抽籤結果｜共 '+result.count+' 人\n亂數種子：'+result.seed+'\n'+result.winners.map((w,i)=>(i+1)+'. '+w.name).join('\n');
  try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(t);else {let a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();if(!ok)throw Error('copy')}setMessage($('resultMsg'),'已複製抽選結果。')}catch(e){setMessage($('resultMsg'),'瀏覽器未允許複製，請改用下載 CSV。',true)}
 }
-$('replace').onclick=()=>importNames(pendingFile!==null?pendingFile:$('paste').value,false);
-$('append').onclick=()=>importNames(pendingFile!==null?pendingFile:$('paste').value,true);
-$('paste').oninput=()=>{if(pendingFile!==null){pendingFile=null;setMessage($('importMsg'),'已改為使用貼上的名單。');updateStats()}};
+$('replace').onclick=()=>{if(pendingFile===null){setMessage($('importMsg'),'請先選擇名單檔案。',true);return}importNames(pendingFile,false)};
+$('append').onclick=()=>{if(pendingFile===null){setMessage($('importMsg'),'請先選擇名單檔案。',true);return}importNames(pendingFile,true)};
 $('template').onclick=()=>{
  const blob=new Blob(['\uFEFF姓名,必抽中\r\n學生 01,1\r\n學生 02,0\r\n學生 03,0\r\n學生 04,1\r\n學生 05,0\r\n'],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='抽籤名單範本.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)
 };
-$('clear').onclick=()=>{if(roster.length&&!confirm('確定要清空所有名單與抽選結果嗎？'))return;roster=[];forced.clear();pendingFile=null;$('search').value='';$('paste').value='';$('count').removeAttribute('max');setMessage($('importMsg'),'已清空名單。');renderRoster();invalidate()};
+$('clear').onclick=()=>{if(roster.length&&!confirm('確定要清空所有名單與抽選結果嗎？'))return;roster=[];forced.clear();pendingFile=null;$('search').value='';$('count').removeAttribute('max');setMessage($('importMsg'),'已清空名單。');renderRoster();invalidate()};
 $('demo').onclick=()=>{if(roster.length&&!confirm('載入示範名單將取代目前名單，確定繼續？'))return;pendingFile=null;$('count').value=5;importNames(Array.from({length:20},(_,i)=>'學生 '+String(i+1).padStart(2,'0')).join('\n'))};
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
@@ -221,7 +219,7 @@ $('file').onchange=async e=>{
   const buf=await f.arrayBuffer();let content;
   try{content=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{content=new TextDecoder('big5').decode(buf)}
   if(content.includes('\u0000'))throw Error('無法辨識此格式，請另存成 CSV UTF-8 或純文字檔。');
-  pendingFile=content;$('paste').value='';setMessage($('importMsg'),'檔案已讀取，請按「匯入／取代名單」或「追加名單」。');updateStats();
+  pendingFile=content;setMessage($('importMsg'),'檔案已讀取，請按「匯入／取代名單」或「追加名單」。');updateStats();
  }catch(err){setMessage($('importMsg'),'讀取失敗：'+err.message,true)}finally{$('file').value=''}
 };
 $('search').oninput=renderRoster;
