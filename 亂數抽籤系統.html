@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>亂數抽籤系統</title>
+<style>
+:root{--ink:#172a39;--muted:#61717e;--bg:#eff5f5;--paper:#fff;--teal:#087e81;--deep:#08666a;--line:#dbe5e7;--soft:#e8f5f4;--warm:#fff2d9;--gold:#8b5b08;--shadow:0 10px 32px #203f4c0c}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #5fc6c7;outline-offset:2px}
+.wrap{max-width:1340px;margin:auto;padding:30px 24px 60px}.hero{background:#103a47;color:white;border-radius:24px;padding:31px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:240px;height:240px;right:-65px;top:-110px;border:35px solid #ffffff0b;border-radius:50%;pointer-events:none}.hero h1{font-size:clamp(25px,4vw,38px);letter-spacing:.04em;margin:0 0 8px}.hero p{margin:0;color:#b9dbdf;font-size:15px}.hero .mark{border-radius:15px;background:#ffffff15;padding:12px 17px;white-space:nowrap;font-size:14px;font-weight:700;z-index:1}
+.layout{display:grid;grid-template-columns:minmax(350px,1.03fr) minmax(0,1fr);gap:20px;margin-top:22px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:24px;margin-bottom:18px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.section-head h2{font-size:20px;margin:0;font-weight:850}.sub{font-size:13px;color:var(--muted);margin:0 0 14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 0}.stat{background:#f4f8f8;border:1px solid #e9eeee;padding:11px 10px;border-radius:13px;text-align:center}.stat strong{display:block;font-size:27px;line-height:1.2;font-variant-numeric:tabular-nums}.stat span{font-size:12px;color:var(--muted)}.stat.forced strong{color:var(--gold)}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:750;background:var(--teal);color:white;transition:background .15s,transform .15s}.btn:not(:disabled):hover{background:var(--deep);transform:translateY(-1px)}.btn.secondary{border:1px solid var(--line);background:white;color:var(--ink)}.btn.secondary:not(:disabled):hover{background:var(--soft)}.btn.danger{background:#fff;color:#a23737;border:1px solid #efc8c8}.btn.danger:not(:disabled):hover{background:#fff0f0}.btn.small{font-size:13px;padding:7px 10px}.btn.big{width:100%;padding:15px 18px;font-size:18px;border-radius:13px}.button-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}textarea,input[type=text],input[type=number],input[type=search]{border:1px solid #cbdadd;background:#fbfdfd;border-radius:10px;padding:10px 12px;width:100%;color:var(--ink)}textarea{resize:vertical;min-height:100px;font-size:14px;line-height:1.7}label.field{display:block;font-weight:750;font-size:14px;margin:0 0 7px}.fieldgroup{margin-bottom:15px}.fieldgroup .note{margin:6px 0 0;font-size:12px;color:var(--muted)}.seedrow{display:grid;grid-template-columns:1fr auto;gap:8px}.upload{border:1px dashed #9bbfc0;border-radius:13px;background:#f8fcfc;padding:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.upload span{font-size:12px;color:var(--muted)}.upload label{cursor:pointer}.upload input{position:absolute;opacity:0;width:1px;height:1px}.upload:focus-within{outline:2px solid var(--teal)}
+.info{margin-top:10px;font-size:13px;color:var(--deep);background:var(--soft);padding:10px 12px;border-radius:9px;overflow-wrap:anywhere}.info:empty{display:none}.error{color:#a12c2c;background:#fff0f0}.listtools{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.listtools input{flex:1;min-width:130px}.roster{max-height:370px;overflow:auto;border:1px solid var(--line);border-radius:13px}.person{display:flex;align-items:center;gap:12px;min-height:48px;padding:9px 12px;border-bottom:1px solid #edf1f1;cursor:pointer}.person:last-child{border-bottom:0}.person:hover{background:#f5faf9}.person.selected{background:#fff7e7}.person input{accent-color:var(--teal);height:19px;width:19px;flex:none;cursor:pointer}.index{color:var(--muted);font-size:12px;min-width:25px;text-align:right;font-variant-numeric:tabular-nums}.person-name{font-weight:650;overflow-wrap:anywhere;flex:1;min-width:0}.tag{display:inline-flex;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:800;background:var(--warm);color:var(--gold);white-space:nowrap}.tag.random{background:var(--soft);color:var(--deep)}.empty{color:var(--muted);font-size:14px;text-align:center;padding:30px 12px}.formula{display:flex;justify-content:space-between;gap:8px;background:#f3f8f8;border-radius:11px;padding:11px 14px;margin:16px 0 13px;font-size:14px}.formula b{font-variant-numeric:tabular-nums}
+.notice{padding:10px 12px;border-radius:10px;background:var(--warm);color:#7d5615;font-size:12px;line-height:1.65;margin-top:12px}.result-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.result-head h2{font-size:20px;margin:0}.result-count{color:var(--teal);font-size:14px;font-weight:800}.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.result-card{display:flex;align-items:flex-start;gap:10px;padding:14px;border-radius:12px;border:1px solid #d8e9e8;background:#f6fbfa;animation:appear .22s ease both}.result-card.must{border-color:#eed6a3;background:#fff8ea}.result-num{border-radius:8px;background:#dcefed;color:var(--deep);font-weight:850;padding:4px 9px;font-size:13px}.must .result-num{background:#f8e5b9;color:var(--gold)}.result-card strong{display:block;overflow-wrap:anywhere;font-size:17px;margin-bottom:5px}.result-card>div:last-child{min-width:0}.result-meta{font-size:12px;color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere;white-space:pre-wrap}.placeholder{border:1px dashed #c8d5d8;border-radius:14px;text-align:center;padding:42px 15px;color:var(--muted);background:#fbfdfd}.placeholder .big-number{display:block;font-size:42px;color:#b8cfd1;font-weight:800;line-height:1.2;margin-bottom:8px}.footer{font-size:12px;color:var(--muted);text-align:center;margin-top:7px}details{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:15px;padding-top:11px}summary{cursor:pointer;font-weight:800;color:var(--ink)}details p{margin:8px 0}.right{min-width:0}.divider{border:0;border-top:1px solid var(--line);margin:17px 0}.filelabel{white-space:nowrap}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:850px){.layout{grid-template-columns:1fr}.wrap{padding:16px 12px 40px}.hero{padding:24px 20px;align-items:flex-start}.hero .mark{display:none}.card{padding:18px}.stats{margin-top:16px}}@media(max-width:460px){.results{grid-template-columns:1fr}.seedrow{grid-template-columns:1fr}.seedrow button{width:100%}.section-head{align-items:flex-start;flex-wrap:wrap}.formula{flex-wrap:wrap}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><div><h1>亂數抽籤系統</h1><p>匯入名單、設定抽選人數與亂數種子，快速取得可重現的抽選結果。</p></div><div class="mark">可重現抽選 · 本機執行</div></header>
+<div class="stats"><div class="stat"><strong id="totalStat">0</strong><span>名單總人數</span></div><div class="stat"><strong id="drawStat">5</strong><span>抽選人數</span></div><div class="stat"><strong id="resultStat">0</strong><span>已抽出人數</span></div></div>
+<div class="layout">
+<div>
+<section class="card">
+<div class="section-head"><h2>匯入名單</h2><div class="button-row"><button class="btn secondary small" id="template">下載名單範本</button><button class="btn secondary small" id="demo">載入示範</button></div></div>
+<div class="upload"><label for="file" class="btn secondary small filelabel">選擇 CSV / TXT 檔案</label><input type="file" id="file" accept=".csv,.txt,.tsv,text/plain,text/csv,text/tab-separated-values"><span>可由 Excel 另存 CSV 匯入</span></div>
+<label class="field" for="paste">或直接貼上姓名名單</label><textarea id="paste" placeholder="每行一位，例如：&#10;01 王小明&#10;02 林小美&#10;03 陳小宇" spellcheck="false"></textarea>
+<div class="button-row" style="margin-top:9px"><button id="replace" class="btn">匯入／取代名單</button><button id="append" class="btn secondary">追加名單</button><button id="clear" class="btn danger small">清空名單</button></div>
+<div id="importMsg" class="info" role="status"></div>
+<details><summary>支援的名單格式</summary><p>一行一人，或 CSV／Tab 分隔表格。有「姓名」「名字」「人員」「學生姓名」或 Name 標題時，會自動讀取該欄；無標題時，取第一欄。下載名單範本可依欄位格式設定。相同文字的姓名會合併，若有同名者，請加上座號或編號區分。</p><p>Excel 檔可另存 CSV（UTF-8），再上傳。名單僅在本頁記憶體處理，不會上傳至伺服器。</p></details>
+</section>
+<section class="card">
+<div class="section-head"><h2>已匯入名單</h2><span class="result-count" id="rosterCount">共 0 人</span></div>
+<div class="listtools"><input type="search" id="search" placeholder="搜尋姓名／編號" aria-label="搜尋名單"></div>
+<div class="roster" id="roster"><div class="empty">尚未匯入名單</div></div>
+</section>
+</div>
+<div class="right">
+<section class="card">
+<div class="section-head"><h2>抽選設定</h2></div>
+<div class="fieldgroup"><label class="field" for="count">抽選總人數</label><input id="count" type="number" min="1" step="1" value="5" inputmode="numeric"><p class="note">抽選人數須符合名單設定，且不可超過名單總人數。</p></div>
+<div class="fieldgroup"><label class="field" for="seed">亂數種子</label><div class="seedrow"><input id="seed" type="text" placeholder="例如 20261229 或 class-A" spellcheck="false"><button id="newSeed" class="btn secondary">產生新種子</button></div><p class="note">相同名單內容、排列順序、抽選人數及種子，會得到相同結果。</p></div>
+<div class="formula"><span>名單總人數 <b id="formulaPool">0</b> 人</span><span>抽選人數 <b id="formulaTotal">5</b> 人</span></div>
+<div id="validate" class="info error" role="status"></div>
+<button class="btn big" id="draw">開始抽籤</button>
+<div class="notice">抽選依匯入名單的設定執行，不一定是全員等機率的隨機抽選。</div>
+</section>
+<section class="card" aria-labelledby="resultTitle">
+<div class="result-head"><h2 id="resultTitle">抽選結果</h2><span id="resultCount" class="result-count"></span></div>
+<p id="resultMeta" class="result-meta" hidden></p>
+<div id="resultArea" aria-live="polite"><div class="placeholder"><span class="big-number">—</span>設定完成後，按「開始抽籤」查看結果。</div></div>
+<div class="button-row" style="margin-top:16px"><button class="btn secondary" id="export" disabled>下載結果 CSV</button><button class="btn secondary" id="copy" disabled>複製結果</button><button class="btn secondary small" id="clearResult" disabled>清除結果</button></div><div class="info" id="resultMsg" role="status"></div>
+<details><summary>亂數機制說明</summary><p>本系統使用 FNV-1a 將種子文字轉成 32 位元整數，再搭配 Mulberry32 偽亂數與 Fisher–Yates 洗牌法。以名單原順序建立候選池，依匯入設定執行不重複抽選，結果以種子控制的順序呈現。</p><p>種子會讓結果可重現；更換種子可能得到不同結果，但不保證每次不同。此工具適合課堂活動或一般可重現的抽選，不適合密碼學安全或需要獨立稽核的正式抽獎。</p></details>
+</section>
+</div>
+</div>
+<p class="footer">名單與抽選資料不會自動儲存；重新整理或關閉頁面後會清除，請先匯出需要保留的結果。</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let roster=[], forced=new Set(), result=null, pendingFile=null;
+const headers=new Set(['姓名','名字','人員','學生姓名','學生','name','student name','全名']);
+const flagHeaders=new Set(['必抽中','指定','指定入選','指定中籤','必選','必抽','required','must','forced']);
+const affirmative=new Set(['1','是','yes','y','true','v','✓','✔','○','o','x','必抽中','指定']);
+const negative=new Set(['','0','否','no','n','false','-','×']);
+function parseRows(input, delimiter){
+  let rows=[], row=[], field='', quote=false;
+  for(let i=0;i<input.length;i++){
+    let c=input[i];
+    if(c==='"'){
+      if(quote&&input[i+1]==='"'){field+='"';i++}
+      else if(quote){quote=false}
+      else if(field===''){quote=true}
+      else field+=c;
+    } else if(!quote&&c===delimiter){row.push(field);field=''}
+    else if(!quote&&(c==='\r'||c==='\n')){if(c==='\r'&&input[i+1]==='\n')i++;row.push(field);rows.push(row);row=[];field=''}
+    else field+=c;
+  }
+  if(quote)throw Error('CSV 中有未結束的引號，請檢查檔案格式。');
+  if(field!==''||row.length){row.push(field);rows.push(row)}
+  return rows;
+}
+function parseNames(text){
+  text=text.replace(/^\uFEFF/,'').trim();
+  if(!text)return {entries:[],names:[],column:''};
+  const first=text.split(/\r?\n/).find(s=>s.trim())||'';
+  let delim=first.includes('\t')?'\t':first.includes(',')?',':first.includes(';')?';':null;
+  let rows=delim?parseRows(text,delim):text.split(/\r\n|\n|\r/).map(x=>[x]);
+  rows=rows.filter(r=>r.some(c=>c.trim()));
+  const header=(rows[0]||[]).map(c=>c.trim().toLowerCase());
+  let index=header.findIndex(c=>headers.has(c)), flagIndex=header.findIndex(c=>flagHeaders.has(c)), column='';
+  if(index!==-1){column=rows[0][index].trim();rows.shift()}
+  else {index=0;if(delim)column='第一欄（未辨識姓名標題）';flagIndex=-1}
+  const entries=[];
+  for(const [i,r] of rows.entries()){
+    const name=(r[index]||'').trim();if(!name)continue;
+    const flag=flagIndex<0?'':(r[flagIndex]||'').trim().toLowerCase();
+    if(!affirmative.has(flag)&&!negative.has(flag))throw Error('第 '+(i+2)+' 列有無法辨識的名單設定值，請參考下載範本。');
+    entries.push({name,required:affirmative.has(flag)});
+  }
+  return {entries,names:entries.map(e=>e.name),column};
+}
+function setMessage(el,msg,error=false){el.textContent=msg;el.classList.toggle('error',error)}
+function clearOutput(){
+ result=null;$('resultCount').textContent='';$('resultMeta').textContent='';$('resultMeta').hidden=true;
+ $('resultArea').replaceChildren();const p=document.createElement('div');p.className='placeholder';
+ const n=document.createElement('span');n.className='big-number';n.textContent='—';p.append(n,document.createTextNode('設定完成後，按「開始抽籤」查看結果。'));$('resultArea').append(p);
+ for(const id of ['export','copy','clearResult'])$(id).disabled=true;setMessage($('resultMsg'),'');$('resultStat').textContent='0';
+}
+function invalidate(){if(result)clearOutput();updateStats()}
+function importNames(content,append=false){
+  try{
+    const parsed=parseNames(content);
+    if(!parsed.names.length)throw Error('沒有讀取到有效姓名，請確認輸入內容。');
+    const existing=new Set(append?roster:[]);let list=append?[...roster]:[],added=0,dupes=0;
+    const importedFlags=append?new Set(forced):new Set();
+    for(const {name,required} of parsed.entries){
+      if(required)importedFlags.add(name);
+      if(existing.has(name)){dupes++;continue}existing.add(name);list.push(name);added++;
+    }
+    forced=importedFlags;roster=list;
+    pendingFile=null;$('paste').value='';
+    $('search').value='';
+    if(!append&&roster.length&&Number($('count').value)>roster.length)$('count').value=roster.length;
+    $('count').max=roster.length;
+    setMessage($('importMsg'),(append?'已追加':'已匯入')+' '+added+' 人，共 '+roster.length+' 人。'+(dupes?' 已合併 '+dupes+' 個重複姓名。':'')+(parsed.column?' 讀取：'+parsed.column+'。':''));
+    renderRoster();invalidate();
+  }catch(e){setMessage($('importMsg'),e.message,true)}
+}
+function shown(){const q=$('search').value.trim().toLocaleLowerCase();return roster.map((name,i)=>({name,i})).filter(p=>!q||p.name.toLocaleLowerCase().includes(q))}
+function renderRoster(){
+ const box=$('roster'), entries=shown();box.replaceChildren();
+ if(!entries.length){const p=document.createElement('div');p.className='empty';p.textContent=roster.length?'找不到符合搜尋的姓名':'尚未匯入名單';box.append(p)}
+ const frag=document.createDocumentFragment();
+ for(const {name,i} of entries){
+  const lab=document.createElement('div');lab.className='person';lab.style.cursor='default';
+  const num=document.createElement('span');num.className='index';num.textContent=String(i+1).padStart(2,'0');
+  const title=document.createElement('span');title.className='person-name';title.textContent=name;
+  lab.append(num,title);frag.append(lab)
+ }
+ box.append(frag);
+ $('rosterCount').textContent='共 '+roster.length+' 人';
+}
+function validation(){
+ const n=Number($('count').value), seed=$('seed').value;
+ if(!roster.length)return '請先匯入名單。';
+ if(!$('count').value||!Number.isInteger(n)||n<1)return '請輸入大於 0 的整數。';
+ if(n>roster.length)return '抽選總人數不可超過名單總人數。';
+ if(n<forced.size)return '抽選人數不符合匯入名單設定，請增加抽選人數或檢查原始名單。';
+ if(!seed.trim())return '請輸入亂數種子，或按「產生新種子」。';
+ return '';
+}
+function updateStats(){
+ const n=Number($('count').value), valid=Number.isInteger(n)&&n>=1;
+ $('totalStat').textContent=roster.length;
+ $('drawStat').textContent=valid?n:'—';
+ $('resultStat').textContent=result?result.winners.length:'0';
+ $('formulaPool').textContent=roster.length;$('formulaTotal').textContent=valid?n:'—';
+ const msg=validation();setMessage($('validate'),roster.length?msg:'',true);$('draw').disabled=!!msg;
+ $('clear').disabled=!roster.length&&!pendingFile;
+}
+function seedHash(s){let h=2166136261;for(const b of new TextEncoder().encode(s)){h^=b;h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return (t^(t>>>14))>>>0}}
+function boundedRandom(next,n){const limit=4294967296-4294967296%n;let x;do{x=next()}while(x>=limit);return x%n}
+function choose(list,must,count,seed){
+ const chosen=list.filter(x=>must.has(x)).map(name=>({name,type:'必抽中'}));
+ const rest=list.filter(x=>!must.has(x)), next=mulberry32(seedHash(seed));
+ for(let i=rest.length-1;i>0;i--){let j=boundedRandom(next,i+1);[rest[i],rest[j]]=[rest[j],rest[i]]}
+ const randomCount=count-chosen.length;
+ const winners=chosen.concat(rest.slice(0,randomCount).map(name=>({name,type:'亂數抽中'})));
+ // Display all selected names in a reproducible, mixed order; audit data retains selection type.
+ for(let i=winners.length-1;i>0;i--){let j=boundedRandom(next,i+1);[winners[i],winners[j]]=[winners[j],winners[i]]}
+ return winners;
+}
+function draw(){
+ const err=validation();if(err){setMessage($('validate'),err,true);return}
+ const count=Number($('count').value),seed=$('seed').value;
+ const winners=choose(roster,forced,count,seed);
+ result={winners,seed,count,rosterCount:roster.length,forcedCount:forced.size};
+ const grid=document.createElement('div');grid.className='results';const fragment=document.createDocumentFragment();
+ winners.forEach((item,i)=>{
+  const card=document.createElement('div');card.className='result-card';card.style.animationDelay=Math.min(i*25,250)+'ms';
+  const num=document.createElement('span');num.className='result-num';num.textContent=i+1;
+  const area=document.createElement('div');const name=document.createElement('strong');name.textContent=item.name;
+  area.append(name);card.append(num,area);fragment.append(card);
+ });
+ grid.append(fragment);$('resultArea').replaceChildren(grid);$('resultCount').textContent='共 '+count+' 人';
+ $('resultMeta').hidden=false;$('resultMeta').textContent='種子：'+seed;$('resultStat').textContent=count;
+ for(const id of ['export','copy','clearResult'])$(id).disabled=false;setMessage($('resultMsg'),'');
+}
+function generateSeed(){
+ const bytes=new Uint32Array(4);if(globalThis.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);else for(let i=0;i<4;i++)bytes[i]=Math.floor(Math.random()*4294967296);
+ $('seed').value=Array.from(bytes,x=>x.toString(16).padStart(8,'0')).join('-');invalidate();
+}
+function safeCsv(s){s=String(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function exportCSV(){
+ if(!result)return;
+ const {winners,seed,count,rosterCount,forcedCount}=result;
+ let rows=[['序號','中籤姓名','抽選方式','亂數種子','抽選總人數','名單總人數','必抽中人數']];
+ winners.forEach((w,i)=>rows.push([i+1,w.name,w.type,seed,count,rosterCount,forcedCount]));
+ const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(safeCsv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='抽籤結果.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ setMessage($('resultMsg'),'已產生結果 CSV。')
+}
+async function copyResult(){
+ if(!result)return;let t='抽籤結果｜共 '+result.count+' 人\n亂數種子：'+result.seed+'\n'+result.winners.map((w,i)=>(i+1)+'. '+w.name).join('\n');
+ try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(t);else {let a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();if(!ok)throw Error('copy')}setMessage($('resultMsg'),'已複製抽選結果。')}catch(e){setMessage($('resultMsg'),'瀏覽器未允許複製，請改用下載 CSV。',true)}
+}
+$('replace').onclick=()=>importNames(pendingFile!==null?pendingFile:$('paste').value,false);
+$('append').onclick=()=>importNames(pendingFile!==null?pendingFile:$('paste').value,true);
+$('paste').oninput=()=>{if(pendingFile!==null){pendingFile=null;setMessage($('importMsg'),'已改為使用貼上的名單。');updateStats()}};
+$('template').onclick=()=>{
+ const blob=new Blob(['\uFEFF姓名,必抽中\r\n學生 01,1\r\n學生 02,0\r\n學生 03,0\r\n學生 04,1\r\n學生 05,0\r\n'],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='抽籤名單範本.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};
+$('clear').onclick=()=>{if(roster.length&&!confirm('確定要清空所有名單與抽選結果嗎？'))return;roster=[];forced.clear();pendingFile=null;$('search').value='';$('paste').value='';$('count').removeAttribute('max');setMessage($('importMsg'),'已清空名單。');renderRoster();invalidate()};
+$('demo').onclick=()=>{if(roster.length&&!confirm('載入示範名單將取代目前名單，確定繼續？'))return;pendingFile=null;$('count').value=5;importNames(Array.from({length:20},(_,i)=>'學生 '+String(i+1).padStart(2,'0')).join('\n'))};
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const buf=await f.arrayBuffer();let content;
+  try{content=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{content=new TextDecoder('big5').decode(buf)}
+  if(content.includes('\u0000'))throw Error('無法辨識此格式，請另存成 CSV UTF-8 或純文字檔。');
+  pendingFile=content;$('paste').value='';setMessage($('importMsg'),'檔案已讀取，請按「匯入／取代名單」或「追加名單」。');updateStats();
+ }catch(err){setMessage($('importMsg'),'讀取失敗：'+err.message,true)}finally{$('file').value=''}
+};
+$('search').oninput=renderRoster;
+$('count').oninput=invalidate;$('seed').oninput=invalidate;$('newSeed').onclick=generateSeed;
+$('draw').onclick=draw;$('export').onclick=exportCSV;$('copy').onclick=copyResult;$('clearResult').onclick=clearOutput;
+generateSeed();renderRoster();updateStats();
+</script>
+</body></html>
